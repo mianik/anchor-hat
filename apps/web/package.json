@@ -1,0 +1,23 @@
+{
+  "name": "@anchorhat/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview"
+  },
+  "dependencies": {
+    "@pinia/nuxt": "^0.9.0",
+    "@tanstack/vue-table": "^8.20.5",
+    "echarts": "^5.5.1",
+    "jose": "^5.9.6",
+    "pg": "^8.13.0",
+    "pinia": "^2.2.6"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.10",
+    "nuxt": "^4.0.0"
+  }
+}

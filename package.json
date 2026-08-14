@@ -1,0 +1,30 @@
+{
+  "name": "anchorhat-linkops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backlink analysis, quality scoring, prospecting and outreach",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "tsc -p tsconfig.build.json",
+    "build:web": "cd apps/web && npm run generate",
+    "test": "tsc -p tsconfig.json --noEmit && node --test dist/**/*.test.js",
+    "test:core": "tsc -p tsconfig.json && node --test dist/packages/core/test/*.js",
+    "migrate": "tsc -p tsconfig.json && mkdir -p dist/db/migrations && cp db/migrations/*.sql dist/db/migrations/ && node --env-file=.env dist/db/migrate.js up",
+    "seed": "tsc -p tsconfig.json && node dist/db/seed.js",
+    "worker": "tsc -p tsconfig.json && node --env-file=.env dist/workers/run.js --queue=default",
+    "verify:dataforseo": "tsc -p tsconfig.json && node --env-file=.env dist/scripts/verify-dataforseo.js",
+    "lint": "eslint . --ext .ts"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.6.0"
+  }
+}

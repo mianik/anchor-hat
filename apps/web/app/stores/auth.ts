@@ -1,0 +1,90 @@
+import { defineStore } from 'pinia';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string | null;
+  workspaceId: string;
+  workspaceName: string;
+}
+
+interface ApiError {
+  data?: { statusMessage?: string };
+  statusMessage?: string;
+}
+
+function errorMessage(err: unknown, fallback: string): string {
+  const e = err as ApiError;
+  return e?.data?.statusMessage || e?.statusMessage || fallback;
+}
+
+/**
+ * Real session state, backed by httpOnly cookies the server sets (see
+ * server/utils/session.ts) — this store never touches a token directly, it just asks
+ * /api/v1/auth/me who the cookies belong to. `initialized` gates that check to once per app
+ * load; after login/signup/logout the actions below update `user` directly instead of
+ * re-fetching.
+ */
+export const useAuthStore = defineStore('auth', {
+  state: () => ({
+    user: null as AuthUser | null,
+    initialized: false,
+  }),
+  getters: {
+    isAuthenticated: (state) => state.user !== null,
+  },
+  actions: {
+    /** SSR-safe: uses useRequestFetch() so the incoming request's cookies are forwarded to
+     * our own /api/v1/auth/me route during server rendering. */
+    async fetchMe() {
+      if (this.initialized) return;
+      const requestFetch = import.meta.server ? useRequestFetch() : $fetch;
+      try {
+        this.user = await requestFetch('/api/v1/auth/me') as AuthUser;
+      } catch {
+        this.user = null;
+      } finally {
+        this.initialized = true;
+      }
+    },
+
+    async login(email: string, password: string) {
+      try {
+        this.user = await $fetch('/api/v1/auth/login', { method: 'POST', body: { email, password } }) as AuthUser;
+        this.initialized = true;
+      } catch (err) {
+        throw new Error(errorMessage(err, 'Login failed.'));
+      }
+    },
+
+    async signup(email: string, password: string, name: string, workspaceName: string) {
+      try {
+        this.user = await $fetch('/api/v1/auth/signup', {
+          method: 'POST',
+          body: { email, password, name, workspaceName },
+        }) as AuthUser;
+        this.initialized = true;
+      } catch (err) {
+        throw new Error(errorMessage(err, 'Sign up failed.'));
+      }
+    },
+
+    async logout() {
+      await $fetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => {});
+      this.user = null;
+      this.initialized = true;
+    },
+
+    async forgotPassword(email: string): Promise<{ devResetUrl?: string }> {
+      return await $fetch('/api/v1/auth/forgot-password', { method: 'POST', body: { email } });
+    },
+
+    async resetPassword(token: string, password: string) {
+      try {
+        await $fetch('/api/v1/auth/reset-password', { method: 'POST', body: { token, password } });
+      } catch (err) {
+        throw new Error(errorMessage(err, 'Password reset failed.'));
+      }
+    },
+  },
+});

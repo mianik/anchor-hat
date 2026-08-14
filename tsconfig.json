@@ -1,0 +1,33 @@
+{
+  "//": [
+    "module=node16 + package.json type=module emits ESM.",
+    "Node16/NodeNext resolution requires explicit .js extensions on relative",
+    "imports in source .ts files (even though the file on disk is .ts) — that's",
+    "what makes the compiled output runnable directly via `node dist/...` with",
+    "no bundler."
+  ],
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "node16",
+    "moduleResolution": "node16",
+    "outDir": "dist",
+    "rootDir": ".",
+    "types": ["node"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": false,
+
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "sourceMap": true,
+    "resolveJsonModule": true
+  },
+  "include": ["packages/**/*.ts", "workers/**/*.ts", "apps/api/**/*.ts", "db/**/*.ts", "scripts/**/*.ts"],
+  "exclude": ["node_modules", "dist", "apps/web"]
+}

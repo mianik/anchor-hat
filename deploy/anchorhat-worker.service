@@ -1,0 +1,29 @@
+# systemd unit for the persistent worker (workers/run.ts, compiled to dist/workers/run.js).
+# Install: copy to /etc/systemd/system/anchorhat-worker.service, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now anchorhat-worker
+#
+# One instance per queue — the worker takes --queue=<name>, and postgres-queue.ts holds a
+# per-queue advisory lock so a second instance for the same queue refuses to start instead
+# of double-processing. Add more unit files (anchorhat-worker-outreach.service, etc.) for
+# additional queues rather than trying to run several queues in one process.
+
+[Unit]
+Description=Anchorhat LinkOps worker (default queue)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=anchorhat
+WorkingDirectory=/opt/anchorhat-linkops
+EnvironmentFile=/opt/anchorhat-linkops/.env
+ExecStart=/usr/bin/node dist/workers/run.js --queue=default
+Restart=always
+RestartSec=5
+# Give in-flight jobs a moment to notice SIGTERM and exit cleanly (see workers/run.ts)
+# before systemd escalates to SIGKILL.
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
