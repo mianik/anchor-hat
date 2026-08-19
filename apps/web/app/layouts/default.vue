@@ -1,3 +1,12 @@
+<script setup lang="ts">
+/**
+ * The internal automation tool's shell (super-admin only — see auth.global.ts). Shares the
+ * site's one palette with the marketing pages and the marketplace; see
+ * composables/useHarborTheme.ts.
+ */
+useHarborTheme();
+</script>
+
 <template>
   <div class="shell">
     <AppSidebar />
@@ -7,6 +16,7 @@
         <slot />
       </main>
     </div>
+    <FeedbackButton />
   </div>
 </template>
 

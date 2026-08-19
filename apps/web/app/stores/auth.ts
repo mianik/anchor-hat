@@ -6,6 +6,12 @@ export interface AuthUser {
   name: string | null;
   workspaceId: string;
   workspaceName: string;
+  /**
+   * Super admin: the automation tool (dashboard, projects, prospecting, Site Finder, outreach)
+   * plus marketplace moderation. Platform-wide, not a workspace role, and granted by hand —
+   * signing up never sets it. Regular users get the marketplace and nothing else.
+   */
+  isPlatformAdmin?: boolean;
 }
 
 interface ApiError {
@@ -32,6 +38,8 @@ export const useAuthStore = defineStore('auth', {
   }),
   getters: {
     isAuthenticated: (state) => state.user !== null,
+    /** Defaults to false on anything unexpected — the closed door is the safe default. */
+    isSuperAdmin: (state) => state.user?.isPlatformAdmin === true,
   },
   actions: {
     /** SSR-safe: uses useRequestFetch() so the incoming request's cookies are forwarded to

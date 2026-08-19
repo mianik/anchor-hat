@@ -4,6 +4,7 @@ import { ingestBacklinks } from './ingest-backlinks.js';
 import { prospectCompetitors } from './prospect-competitors.js';
 import { prospectGap } from './prospect-gap.js';
 import { prospectGuestPosts } from './prospect-guest-posts.js';
+import { siteFinderRun } from './site-finder.js';
 
 export interface HandlerContext {
   job: Job;
@@ -37,6 +38,8 @@ export const handlers: Record<string, Handler> = {
   'prospect.competitors': prospectCompetitors,
   'prospect.gap': prospectGap,
   'prospect.guest_posts': prospectGuestPosts,
+  // Site Finder — one keyword per job, chains itself to the next (workers/site-finder.ts).
+  'site_finder.run': siteFinderRun,
   // 'ingest.summary':      ingestSummary,
   // 'ingest.spam_scores':  ingestSpamScores,     // batches 1000 targets/call
   // 'score.project':       scoreProject,         // pure CPU, no spend

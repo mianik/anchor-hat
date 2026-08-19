@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 
   const pool = usePg();
   const { rows: [user] } = await pool.query(
-    `SELECT id, email, name, password_hash, status FROM users WHERE email = $1`,
+    `SELECT id, email, name, password_hash, status, is_platform_admin FROM users WHERE email = $1`,
     [email],
   );
   if (!user || !user.password_hash || user.status !== 'active') throw invalid();
@@ -36,5 +36,15 @@ export default defineEventHandler(async (event) => {
     workspaceName: workspace.name,
   });
 
-  return { id: user.id, email: user.email, name: user.name, workspaceId: workspace.id, workspaceName: workspace.name };
+  // isPlatformAdmin ships with the login response, not just /auth/me: the route middleware
+  // decides where to land the user the moment login resolves, and a super admin who arrived
+  // with an undefined flag would get bounced to the marketplace until the next page load.
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    workspaceId: workspace.id,
+    workspaceName: workspace.name,
+    isPlatformAdmin: Boolean(user.is_platform_admin),
+  };
 });

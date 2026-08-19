@@ -36,7 +36,7 @@ function formatDate(iso: string) {
           back into weight tuning (ARCHITECTURE §5).
         </p>
       </div>
-      <select v-model="severityFilter" class="severity-filter">
+      <select v-model="severityFilter" class="filter-select">
         <option value="all">All severities</option>
         <option value="critical">Critical</option>
         <option value="high">High</option>
@@ -109,15 +109,6 @@ function formatDate(iso: string) {
   margin-top: 4px;
   font-size: 13.5px;
   max-width: 620px;
-}
-.severity-filter {
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 600;
-  flex-shrink: 0;
 }
 .link-strong {
   font-weight: 600;

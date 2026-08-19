@@ -18,7 +18,9 @@ async function submit() {
   submitting.value = true;
   try {
     await auth.login(email.value, password.value);
-    router.push('/');
+    // '/' is the public marketing page now (auth.global.ts), not an admin-gated route that
+    // would sort this out on its own — route explicitly to where this user actually belongs.
+    router.push(auth.isSuperAdmin ? '/dashboard' : '/marketplace');
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Login failed.';
   } finally {

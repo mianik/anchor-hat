@@ -24,7 +24,9 @@ async function submit() {
   try {
     const workspaceName = name.value ? `${name.value}'s workspace` : undefined;
     await auth.signup(email.value, password.value, name.value, workspaceName ?? '');
-    router.push('/');
+    // Signing up never grants is_platform_admin (see CLAUDE.md), so this always lands on the
+    // marketplace — no need for the isSuperAdmin branch login.vue has.
+    router.push('/marketplace');
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Sign up failed.';
   } finally {

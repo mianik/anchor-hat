@@ -16,6 +16,7 @@
 import { Pool, Client } from 'pg';
 import { PostgresQueue, type Job } from '../packages/core/src/queue/postgres-queue.js';
 import { handlers } from './handlers.js';
+import { closeBrowserFetcher } from './site-finder/fetch-serp-browser.js';
 
 interface Args { queue: string; batch: number; pollIntervalMs: number; leaseSeconds: number }
 
@@ -129,6 +130,10 @@ async function main(): Promise<void> {
   } finally {
     clearInterval(reclaimInterval);
     console.log(JSON.stringify({ evt: 'worker_stopped', queue: args.queue, processed, failed }));
+    // The browser SERP fetcher keeps a Chromium process alive across jobs for speed, so the
+    // worker owns closing it. Without this the browser outlives the worker and the next
+    // start leaks another one.
+    await closeBrowserFetcher().catch(() => { /* nothing was ever launched */ });
     await lockClient.query('SELECT pg_advisory_unlock($1)', [lockKey]).catch(() => {});
     await lockClient.end();
     await pool.end();

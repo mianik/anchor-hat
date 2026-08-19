@@ -10,6 +10,14 @@
   --brand: #2563eb;
   --brand-dark: #1d4ed8;
   --brand-tint: #eff4ff;
+  /* Text/icon color that sits *on top of* --brand (filled buttons, badges, the brand mark).
+     A token rather than a literal because the readable choice flips with the palette: white on
+     the light theme's blue, near-black on the harbor theme's brass. */
+  --on-brand: #ffffff;
+  /* Second gradient stop for the AuthBrandHeader mark — its own var so a themed layout (e.g.
+     the harbor-dark auth pages) can override it alongside --brand without a hardcoded hex
+     fighting the new palette. */
+  --brand-glow: #60a5fa;
 
   --sidebar-bg: #111827;
   --sidebar-text: #cbd5e1;
@@ -65,8 +73,23 @@ a {
   text-decoration: none;
 }
 
+/**
+ * Neutralize the native button chrome. Every button in this app paints itself through a class
+ * (.btn, .tab, .tb-btn, .thread-item, …), so the UA's default grey face + bevel border is never
+ * wanted — and on a dark background it renders as a light grey slab that looks like a broken
+ * control rather than a subtle default. Resetting here instead of per-component means a new
+ * button can't reintroduce it by forgetting the two lines.
+ */
 button {
   font-family: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
 }
 
 ::selection {
@@ -91,7 +114,7 @@ button {
 
 .btn-primary {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .btn-primary:hover {
   background: var(--brand-dark);
@@ -103,7 +126,7 @@ button {
   border-color: var(--border);
 }
 .btn-secondary:hover {
-  border-color: #c7cdd6;
+  border-color: color-mix(in srgb, var(--border) 100%, var(--text) 25%);
   background: var(--surface-muted);
 }
 
@@ -114,6 +137,19 @@ button {
 .btn-ghost:hover {
   background: var(--surface-muted);
   color: var(--text);
+}
+
+/* Destructive/interrupting actions — stopping a run, deleting. Outlined rather than solid:
+   it needs to read as "this ends something" without competing with the primary action. */
+.btn-danger {
+  background: var(--toxic-tint);
+  color: var(--toxic);
+  border-color: color-mix(in srgb, var(--toxic) 30%, transparent);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--toxic);
+  color: var(--on-brand);
+  border-color: var(--toxic);
 }
 
 .btn-sm {
@@ -166,9 +202,11 @@ button {
   background: var(--toxic-tint);
   color: var(--toxic);
 }
+/* Between "medium" (suspect amber) and "critical" (toxic red) — mixed from the two so it
+   tracks the palette instead of pinning an orange that only works on a light ground. */
 .badge-severity-high {
-  background: #fff1e6;
-  color: #c2410c;
+  background: color-mix(in srgb, var(--toxic-tint) 60%, var(--suspect-tint) 40%);
+  color: color-mix(in srgb, var(--toxic) 65%, var(--suspect) 35%);
 }
 .badge-severity-medium {
   background: var(--suspect-tint);
@@ -228,6 +266,9 @@ button {
   width: 100%;
   padding: 9px 12px;
   font-size: 14px;
+  /* textarea/input/select don't inherit the body font — without this they fall back to the
+     UA's monospace/system default and a form reads in a different typeface to its own labels. */
+  font-family: inherit;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -237,6 +278,27 @@ button {
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-tint);
+}
+
+/* A standalone <select> used as a list filter — i.e. outside a .field wrapper, so it gets no
+   styling from the form rules above. Shared rather than per-page: it was previously defined in
+   one page's scoped block and referenced by another, where it silently rendered as an unstyled
+   native control. */
+.filter-select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.filter-select:focus {
   outline: none;
   border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--brand-tint);
@@ -308,4 +370,87 @@ button {
 }
 .mono {
   font-variant-numeric: tabular-nums;
+}
+
+/**
+ * The "harbor" theme — the dark/brass palette from the marketing home page, and now the whole
+ * site's single palette: home, blog/CMS pages, the auth pages, the marketplace app, and the
+ * internal admin tool all render in it. One brand, one color pattern.
+ *
+ * It works by redefining the *same* custom property names every shared component already
+ * consumes (.card, .btn, .badge, .data-table, .field, .auth-*, the sidebar, all defined above
+ * against the light :root values) rather than introducing parallel dark-specific classes — so
+ * no page's template or scoped CSS had to change to adopt it.
+ *
+ * **Apply it to <html>, not to a layout's wrapper div** — every layout does this via
+ * `useHead({ htmlAttrs: { class: 'theme-harbor' } })`. Two reasons this placement is load-bearing:
+ *   1. `pages/dashboard.vue` resolves chart colors with
+ *      `getComputedStyle(document.documentElement).getPropertyValue('--toxic')` — echarts needs
+ *      real hex, not a `var()` string. Scoped to a div, that lookup silently returns the light
+ *      palette and the donut renders in the wrong colors.
+ *   2. `body`'s own `background`/`color: var(--…)` (declared above) resolve against whatever
+ *      :root/html provides. Scoped lower, body keeps the light values and every bare <h1>/<p>
+ *      inherits near-invisible dark text on a dark ground — while .text-muted and friends look
+ *      fine, because those re-resolve the var locally. That asymmetry is the tell.
+ *
+ * Deliberately not a `prefers-color-scheme` dark mode: this is a fixed brand palette, not a
+ * user-toggleable theme.
+ */
+.theme-harbor {
+  --bg: #0b1220;
+  --surface: #0f1a2e;
+  --surface-muted: #152238;
+  --border: rgba(237, 234, 224, 0.14);
+  --text: #edeae0;
+  --text-muted: #9ba4b8;
+  --text-faint: #6c768c;
+
+  --brand: #c9a227;
+  --brand-dark: #e4c568;
+  --brand-tint: rgba(201, 162, 39, 0.14);
+  --brand-glow: #e4c568;
+  /* Near-black on brass. White here is the readable-looking mistake: it measures ~2:1 against
+     #c9a227 and reads washed out on a filled button. */
+  --on-brand: #1a1305;
+
+  /* The admin sidebar sits *on* the page ground here rather than being a darker slab against a
+     light one, so it borrows the surface tokens plus a hairline instead of its own near-black. */
+  --sidebar-bg: #0f1a2e;
+  --sidebar-text: #9ba4b8;
+  --sidebar-text-active: #edeae0;
+  --sidebar-active-bg: #1c2b45;
+
+  /* Verdict colors keep their semantic meaning (green good → red toxic) but are pulled toward
+     the harbor palette so a toxicity badge doesn't fire off as pure #dc2626 next to brass. */
+  --good: #4f8f72;
+  --good-tint: rgba(79, 143, 114, 0.18);
+  --suspect: #d98c4a;
+  --suspect-tint: rgba(217, 140, 74, 0.18);
+  --toxic: #d0685a;
+  --toxic-tint: rgba(208, 104, 90, 0.18);
+  --neutral: #9ba4b8;
+  --neutral-tint: rgba(155, 164, 184, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  /* Checkboxes/radios are painted by the OS and default to its accent (blue on macOS), which
+     is the one control that stays off-palette no matter what the surrounding CSS says. */
+  accent-color: var(--brand);
+}
+
+/* Serif headings are part of the brand's voice, not just the marketing page's. */
+.theme-harbor h1,
+.theme-harbor h2,
+.theme-harbor h3 {
+  font-family: 'Fraunces', serif;
+}
+
+/* Native dropdown arrows and date pickers render as dark-on-dark without this hint. */
+.theme-harbor select,
+.theme-harbor input {
+  color-scheme: dark;
 }

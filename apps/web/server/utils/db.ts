@@ -1,5 +1,16 @@
-import { Pool } from 'pg';
+import { Pool, types } from 'pg';
 import { useRuntimeConfig } from '#imports';
+
+/**
+ * Hand back `DATE` columns as the 'YYYY-MM-DD' string Postgres stored, not a Date.
+ *
+ * pg's default parser builds a Date at *local* midnight, which JSON-serializes to the previous
+ * day for any server east of UTC — a marketplace deadline of 2026-10-01 reaching the browser as
+ * "2026-09-30T18:00:00Z". These columns are calendar days with no time and no zone
+ * (marketplace_requests.deadline, workspaces.credit_period_start); a string is what they are.
+ * TIMESTAMPTZ columns are unaffected — they keep their instant-in-time parsing.
+ */
+types.setTypeParser(types.builtins.DATE, (value) => value);
 
 /**
  * One pool per server process. On Cloudflare Pages this needs to become a

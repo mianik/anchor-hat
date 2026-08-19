@@ -21,6 +21,10 @@ deployable unit.
    [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) in front of the Postgres instance
    (Neon/Supabase) and point `DB_HOST`/`DB_PORT` at the Hyperdrive binding instead of connecting
    directly.
+5. CMS image uploads (`/content` dashboard — see `apps/web/server/utils/storage.ts`): bind an R2
+   bucket named `CMS_UPLOADS` to the Pages project (Settings → Functions → R2 bucket bindings).
+   Without it, `putUpload`/`getUpload` fall back to the local-disk adapter, which has no durable
+   storage on Workers — uploads would silently vanish on the next deploy.
 
 ## Worker → VPS
 

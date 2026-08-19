@@ -4,6 +4,10 @@ const router = useRouter();
 
 const { data: workspace } = await useFetch('/api/v1/workspace');
 
+/** Provider spend against the credit cap is an automation-tool concern — a marketplace member
+ *  has no jobs running and nothing to bill, so the meter would read as a mystery quota. */
+const showCredit = computed(() => auth.isSuperAdmin && workspace.value != null);
+
 const creditPct = computed(() => {
   if (!workspace.value) return 0;
   return Math.round((workspace.value.creditUsedUsd / workspace.value.creditCapUsd) * 100);
@@ -13,7 +17,9 @@ const displayEmail = computed(() => auth.user?.email ?? '');
 
 async function logout() {
   await auth.logout();
-  router.push('/login');
+  // Home, not /login — signing out drops you back to the public site, and offering the login
+  // form again reads as "that didn't work". Signing back in is one click away in the nav.
+  router.push('/');
 }
 </script>
 
@@ -27,7 +33,7 @@ async function logout() {
 
     <div class="topbar-right">
       <div
-        v-if="workspace"
+        v-if="showCredit && workspace"
         class="credit-meter"
         :title="`$${workspace.creditUsedUsd.toFixed(2)} of $${workspace.creditCapUsd.toFixed(2)} used this period`"
       >

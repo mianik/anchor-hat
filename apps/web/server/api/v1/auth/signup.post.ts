@@ -64,7 +64,16 @@ export default defineEventHandler(async (event) => {
     });
 
     setResponseStatus(event, 201);
-    return { id: user.id, email: user.email, name: user.name, workspaceId: workspace.id, workspaceName: workspace.name };
+    // Always a regular (marketplace-only) user — is_platform_admin is granted by hand, never
+    // by signing up. Sent explicitly so the client isn't guessing from an absent field.
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      workspaceId: workspace.id,
+      workspaceName: workspace.name,
+      isPlatformAdmin: false,
+    };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     throw err;
