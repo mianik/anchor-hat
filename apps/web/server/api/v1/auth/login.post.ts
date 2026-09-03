@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 
   const pool = usePg();
   const { rows: [user] } = await pool.query(
-    `SELECT id, email, name, password_hash, status, is_platform_admin FROM users WHERE email = $1`,
+    `SELECT id, email, name, password_hash, status, is_platform_admin, email_verified_at FROM users WHERE email = $1`,
     [email],
   );
   if (!user || !user.password_hash || user.status !== 'active') throw invalid();
@@ -28,12 +28,14 @@ export default defineEventHandler(async (event) => {
 
   await pool.query(`UPDATE users SET last_login_at = now() WHERE id = $1`, [user.id]);
 
+  const emailVerified = Boolean(user.email_verified_at);
   await createSession(event, {
     userId: user.id,
     email: user.email,
     name: user.name,
     workspaceId: workspace.id,
     workspaceName: workspace.name,
+    emailVerified,
   });
 
   // isPlatformAdmin ships with the login response, not just /auth/me: the route middleware
@@ -46,5 +48,6 @@ export default defineEventHandler(async (event) => {
     workspaceId: workspace.id,
     workspaceName: workspace.name,
     isPlatformAdmin: Boolean(user.is_platform_admin),
+    emailVerified,
   };
 });

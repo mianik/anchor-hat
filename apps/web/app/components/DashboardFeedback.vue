@@ -127,7 +127,7 @@ function when(iso: string) {
           <p class="message">{{ item.message }}</p>
           <div class="meta text-faint">
             <span>{{ who(item) }}</span>
-            <span v-if="item.pagePath" class="mono page">{{ item.pagePath }}</span>
+            <span v-if="item.pagePath" class="mono page-path">{{ item.pagePath }}</span>
             <span>{{ when(item.createdAt) }}</span>
           </div>
         </div>
@@ -272,7 +272,9 @@ function when(iso: string) {
   font-size: 11.5px;
 }
 
-.page {
+/* Named for what it is rather than `.page`, which is now the shared page-scaffold class in
+   main.css — a bare `.page` here would inherit that rule's flex column and 20px gap. */
+.page-path {
   overflow-wrap: anywhere;
 }
 

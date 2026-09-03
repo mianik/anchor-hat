@@ -151,26 +151,9 @@ function formatDate(iso: string) {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
   gap: 22px;
-}
-
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
 }
 
 .stat-grid {
@@ -330,6 +313,35 @@ function formatDate(iso: string) {
   }
   .content-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Two 28px stat numbers side by side on a phone leaves each of them ~140px, which is not
+     enough for "1,284,502" plus its label — one per row instead. */
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* The donut is a fixed 150px square; below this width the legend beside it has no room left
+     for the "1,284 · 62%" figures it exists to show. */
+  .donut-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .donut-chart {
+    align-self: center;
+  }
+
+  .flag-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .flag-meta {
+    padding-left: 28px;
   }
 }
 </style>

@@ -58,45 +58,13 @@ async function submit() {
 </template>
 
 <style scoped>
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  padding: 20px;
-}
-
+/* The backdrop/panel/header/actions shell — including its bottom-sheet behaviour on a phone —
+   is shared across the three modals and lives in main.css. Only the width differs here. */
 .modal {
   width: 420px;
-  max-width: 100%;
-  padding: 22px 24px;
 }
 
 .modal-header {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-
-.modal-header h2 {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.modal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 4px;
 }
 </style>

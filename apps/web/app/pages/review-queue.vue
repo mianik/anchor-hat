@@ -90,24 +90,8 @@ function formatDate(iso: string) {
 </template>
 
 <style scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 620px;
 }
 .link-strong {
@@ -121,5 +105,13 @@ function formatDate(iso: string) {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
+}
+
+@media (max-width: 720px) {
+  /* The severity filter is the header's action; full width is easier to hit than a select
+     shrink-wrapped to "All severities". */
+  .filter-select {
+    width: 100%;
+  }
 }
 </style>

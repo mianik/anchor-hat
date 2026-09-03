@@ -52,12 +52,28 @@ body,
   height: 100%;
 }
 
+html {
+  /* iOS bumps font sizes on rotation into landscape unless this is pinned. Not a preference —
+     it silently reflows every fixed-width control the layouts below depend on. */
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  /* Domains, long URLs and provider rule codes are the content here, and none of them carry a
+     break opportunity. On a 360px screen one of them is enough to push the whole page sideways. */
+  overflow-wrap: break-word;
+}
+
+/* Media never dictates the layout's width — an uploaded hero at its natural size otherwise
+   sets the page's minimum width on a phone. */
+img,
+video {
+  max-width: 100%;
 }
 
 h1,
@@ -96,6 +112,39 @@ button:disabled {
   background: var(--brand-tint);
 }
 
+/**
+ * Page scaffold. Every top-level page renders `.page > .page-header`, and the header is a title
+ * block beside its actions — so the shell and the one rule that unstacks it live here rather
+ * than being re-declared (and independently forgotten) in fifteen scoped blocks. Pages keep only
+ * their own deltas: a different `.page` gap, a `max-width` on the intro paragraph.
+ *
+ * The header's `<h1>` and its actions must be *siblings* for this to work, so a page with no
+ * actions still wraps its heading + intro in a plain `<div>`. Below 720px the two rows separate;
+ * a row of buttons squeezed next to a heading is how these pages broke on a phone.
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.page-header p {
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -110,6 +159,9 @@ button:disabled {
   cursor: pointer;
   transition: background 0.12s ease, border-color 0.12s ease;
   white-space: nowrap;
+  /* Suppresses the double-tap-to-zoom wait a touch browser otherwise adds before firing the
+     click, which reads as the button having missed the tap. */
+  touch-action: manipulation;
 }
 
 .btn-primary {
@@ -304,15 +356,20 @@ button:disabled {
   box-shadow: 0 0 0 3px var(--brand-tint);
 }
 
-/* Scrollable table wrapper so wide tables never blow out the layout */
+/* Scrollable table wrapper so wide tables never blow out the layout. The eight-column admin
+   tables are never going to fit a phone, so the wrapper — not a column-hiding scheme — is what
+   makes them usable: `overscroll-behavior-x` keeps a swipe that runs off the end of the table
+   from turning into the browser's back-navigation gesture. */
 .table-scroll {
   width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Auth pages (login/signup/forgot-password/reset-password) */
 .auth-card {
-  width: 380px;
+  width: min(380px, 100%);
 }
 
 .auth-form {
@@ -361,6 +418,64 @@ button:disabled {
   word-break: break-all;
 }
 
+/**
+ * Modals. AddProjectModal, GscImportModal and MarketplaceContactModal all render the same
+ * backdrop → panel → header/form/actions structure, so it is defined once here; a component
+ * overrides only its own panel width.
+ *
+ * On a phone the panel stops being a centered dialog and becomes a bottom sheet. Two reasons,
+ * both about the on-screen keyboard: a centered dialog gets pushed half off-screen when the
+ * keyboard opens, and its actions end up underneath the keyboard rather than above it. `dvh`
+ * rather than `vh` is what makes that hold while the browser's own chrome slides in and out —
+ * `vh` is frozen at the *largest* viewport, so a `vh`-sized sheet hides its own submit button.
+ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal {
+  width: 460px;
+  max-width: 100%;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 22px 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.modal-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
 /* Utility */
 .text-muted {
   color: var(--text-muted);
@@ -370,6 +485,86 @@ button:disabled {
 }
 .mono {
   font-variant-numeric: tabular-nums;
+}
+
+/**
+ * Small screens, for the shared classes above. Three breakpoints are used site-wide and nothing
+ * else — keep new rules on them so a component doesn't reflow at a width no other component
+ * agrees is a boundary:
+ *
+ *   1024px — the desktop-only shape gives up (side-by-side panes, 4-up grids, the admin sidebar)
+ *    720px — tablet portrait / large phone landscape: headers and rows stop being two columns
+ *    560px — phone portrait: single column, full-bleed controls, sheets instead of dialogs
+ *
+ * A page's own scoped block wins over these (Vue adds a data attribute, so it is the more
+ * specific selector), which is exactly what a page-specific override should do.
+ */
+@media (max-width: 720px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 20px;
+  }
+
+  .card-pad {
+    padding: 16px 15px;
+  }
+
+  .data-table {
+    font-size: 13px;
+  }
+
+  .data-table th {
+    padding: 9px 12px;
+  }
+
+  .data-table td {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Any control under 16px makes iOS Safari zoom the page in on focus and *not* zoom back out,
+     which strands the user mid-form at 1.3x. The size is the fix — there is no way to opt out
+     of the behaviour that doesn't also disable pinch-zoom for everyone. */
+  .field input,
+  .field select,
+  .field textarea,
+  .filter-select {
+    font-size: 16px;
+  }
+
+  .btn {
+    /* ~44px of tappable height once the 1px border and line box are counted. */
+    padding: 10px 14px;
+  }
+
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  .modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    /* The inset keeps the actions clear of the home indicator on a gesture-nav phone. */
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .modal-actions .btn {
+    flex: 1;
+  }
 }
 
 /**

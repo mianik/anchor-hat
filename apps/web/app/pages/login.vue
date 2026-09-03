@@ -20,7 +20,13 @@ async function submit() {
     await auth.login(email.value, password.value);
     // '/' is the public marketing page now (auth.global.ts), not an admin-gated route that
     // would sort this out on its own — route explicitly to where this user actually belongs.
-    router.push(auth.isSuperAdmin ? '/dashboard' : '/marketplace');
+    // An unverified account (e.g. they signed up, closed the tab, came back to log in) goes to
+    // /verify-email instead — auth.global.ts would redirect there anyway, this just skips the hop.
+    if (!auth.isEmailVerified) {
+      router.push('/verify-email');
+    } else {
+      router.push(auth.isSuperAdmin ? '/dashboard' : '/marketplace');
+    }
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Login failed.';
   } finally {

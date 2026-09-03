@@ -445,27 +445,12 @@ const pendingCount = computed(() =>
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
   gap: 26px;
 }
 
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 640px;
 }
 
@@ -586,6 +571,47 @@ const pendingCount = computed(() =>
   .span-2,
   .span-4 {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .block-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* A listing row is its title/status block beside up to five actions. Side by side at this
+     width the actions wrap into a column that squeezes the title to a few characters, so the
+     row becomes two stacked bands instead. */
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .row-actions {
+    flex-wrap: wrap;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
+
+  .form-actions .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Two columns of number inputs (DR, traffic, budget from/to) leave no room for their labels,
+     which is the only thing distinguishing them from each other. */
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .row-title {
+    flex-wrap: wrap;
   }
 }
 </style>

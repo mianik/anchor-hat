@@ -42,4 +42,27 @@ function remove(i: number) {
 .btn-danger {
   color: var(--toxic);
 }
+
+@media (max-width: 640px) {
+  /* Label (200px fixed) + URL + Remove on one row leaves the URL field about 60px wide, which is
+     unusable for the thing it holds. Each row becomes its own small stack instead, with the
+     border marking where one link ends and the next begins. */
+  .link-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .link-label {
+    flex: none;
+  }
+  .link-row .btn {
+    align-self: flex-start;
+  }
+  .link-label,
+  .link-href {
+    font-size: 16px;
+  }
+}
 </style>

@@ -31,7 +31,7 @@ const INDEXABLE = new Set(['/', '/api/v1/content/home', '/api/v1/content/site-se
  *  and a noindex on a stylesheet or picture means nothing anyway. */
 function isAsset(path: string): boolean {
   return path.startsWith('/_nuxt/') || path.startsWith('/api/v1/uploads/')
-    || path === '/favicon.svg' || path === '/robots.txt';
+    || path.startsWith('/brand/') || path === '/favicon.svg' || path === '/robots.txt';
 }
 
 export default defineEventHandler(async (event) => {

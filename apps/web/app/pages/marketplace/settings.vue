@@ -122,28 +122,10 @@ async function save() {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
   gap: 18px;
   max-width: 720px;
-}
-
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
 }
 
 .form-section {
@@ -184,5 +166,11 @@ async function save() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .form-actions {
+    flex-wrap: wrap;
+  }
 }
 </style>

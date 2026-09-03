@@ -247,20 +247,12 @@ const rejected = computed(() => [
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
   gap: 24px;
 }
 
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 680px;
 }
 
@@ -390,5 +382,31 @@ const rejected = computed(() => [
 .empty {
   font-size: 13.5px;
   text-align: center;
+}
+
+@media (max-width: 720px) {
+  .item-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* The note field plus four verdict buttons on one line. The note is what the three
+     non-approve verdicts require, so it takes a full-width row of its own and the verdicts wrap
+     underneath — wrapping rather than stacking, so four buttons stay two rows, not four. */
+  .decide {
+    flex-wrap: wrap;
+  }
+
+  .decide input {
+    flex: 1 1 100%;
+    /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+    font-size: 16px;
+  }
+
+  .rejected-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
 }
 </style>

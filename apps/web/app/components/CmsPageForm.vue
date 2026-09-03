@@ -290,4 +290,25 @@ async function handleDelete() {
 .btn-danger {
   color: var(--toxic);
 }
+
+@media (max-width: 640px) {
+  .field-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  /* "/blog/" + the slug field + nothing else fits; the prefix wraps above the input instead of
+     eating half of it. */
+  .slug-row {
+    flex-wrap: wrap;
+  }
+  .slug-row input {
+    flex-basis: 100%;
+  }
+  .featured-image {
+    flex-wrap: wrap;
+  }
+  .form-actions {
+    flex-wrap: wrap;
+  }
+}
 </style>

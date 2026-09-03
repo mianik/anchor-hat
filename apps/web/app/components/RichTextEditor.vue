@@ -160,4 +160,27 @@ async function onImageSelected(e: Event) {
   padding-left: 12px;
   color: var(--text-muted);
 }
+
+@media (max-width: 640px) {
+  /* The toolbar already wraps; what it needs on a phone is taps that land — 5px of vertical
+     padding on a wrapped row of buttons puts adjacent controls inside one fingertip. */
+  .editor-toolbar {
+    gap: 2px;
+    padding: 6px;
+  }
+  .tb-btn {
+    padding: 8px 10px;
+  }
+  .tb-sep {
+    margin: 0 2px;
+  }
+  .editor-body {
+    padding: 12px;
+  }
+  /* Below 16px iOS zooms in on focus; the editor is a contenteditable, so the size has to go on
+     the ProseMirror node itself rather than an input rule. */
+  .editor-body :deep(.ProseMirror) {
+    font-size: 16px;
+  }
+}
 </style>

@@ -280,4 +280,26 @@ const initials = computed(() =>
   font-size: 13.5px;
   text-align: center;
 }
+
+@media (max-width: 560px) {
+  /* Same floor problem as the browse board: minmax(320px, …) can't shrink below 320px, so on a
+     narrower screen the grid overflows its column. See marketplace/index.vue. */
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  }
+
+  .profile-head {
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 46px;
+    height: 46px;
+    font-size: 16px;
+  }
+
+  .name-row h1 {
+    font-size: 20px;
+  }
+}
 </style>

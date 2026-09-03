@@ -24,9 +24,9 @@ async function submit() {
   try {
     const workspaceName = name.value ? `${name.value}'s workspace` : undefined;
     await auth.signup(email.value, password.value, name.value, workspaceName ?? '');
-    // Signing up never grants is_platform_admin (see CLAUDE.md), so this always lands on the
-    // marketplace — no need for the isSuperAdmin branch login.vue has.
-    router.push('/marketplace');
+    // Every new account starts unverified — auth.global.ts would redirect here anyway, but
+    // routing directly avoids the extra hop.
+    router.push('/verify-email');
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Sign up failed.';
   } finally {

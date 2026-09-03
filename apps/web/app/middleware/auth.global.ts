@@ -31,7 +31,13 @@ const AUTH_PATHS = new Set(['/login', '/signup', '/forgot-password', '/reset-pas
  */
 const PUBLIC_PATHS = new Set(['/']);
 const PUBLIC_PREFIXES = ['/blog'];
-const CLOSED_TOP_LEVEL_PATHS = new Set(['/marketplace']);
+// '/verify-email' would otherwise match isCandidateCmsPage's single-segment regex (same trap
+// '/marketplace' avoids below) — it requires an authenticated-but-unverified session, so it must
+// not be treated as reachable signed out.
+const CLOSED_TOP_LEVEL_PATHS = new Set(['/marketplace', '/verify-email']);
+
+/** Where a signed-in-but-unverified user is sent, and the only page they're allowed to stay on. */
+const VERIFY_EMAIL_PATH = '/verify-email';
 
 /** Super-admin only. '/dashboard' is the automation dashboard, so it's an exact match, not a prefix. */
 const ADMIN_EXACT = new Set(['/dashboard']);
@@ -88,6 +94,16 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (!auth.isAuthenticated && !isOpenPath(path)) {
     return navigateTo('/login');
+  }
+  // Checked before AUTH_PATHS/home routing below: an unverified user can't do anything else in
+  // the site (server/middleware/require-verified-email.ts is the real boundary; this is just
+  // getting them to the one page that unblocks it) — even bouncing off /login should land here,
+  // not on the marketplace/dashboard home the other rules would otherwise pick.
+  if (auth.isAuthenticated && !auth.isEmailVerified && path !== VERIFY_EMAIL_PATH) {
+    return navigateTo(VERIFY_EMAIL_PATH);
+  }
+  if (auth.isAuthenticated && auth.isEmailVerified && path === VERIFY_EMAIL_PATH) {
+    return navigateTo(home);
   }
   if (auth.isAuthenticated && AUTH_PATHS.has(path)) {
     return navigateTo(home);

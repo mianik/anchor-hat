@@ -77,34 +77,14 @@ async function submit() {
 </template>
 
 <style scoped>
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  padding: 20px;
-}
-
+/* The backdrop/panel/header/actions shell — including its bottom-sheet behaviour on a phone —
+   is shared across the three modals and lives in main.css. Only the deltas live here. */
 .modal {
   width: 520px;
-  max-width: 100%;
-  padding: 22px 24px;
 }
 
-.modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.modal-header h2 {
-  font-size: 16px;
-  font-weight: 700;
+.modal-form {
+  gap: 14px;
 }
 
 .subject {
@@ -112,22 +92,9 @@ async function submit() {
   font-size: 13px;
 }
 
-.modal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .hint {
   margin: -6px 0 0;
   font-size: 12px;
   line-height: 1.5;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 4px;
 }
 </style>

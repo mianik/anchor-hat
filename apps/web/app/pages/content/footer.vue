@@ -95,19 +95,9 @@ async function save() {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   max-width: 760px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-.page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
 }
 .form-section {
   display: flex;
@@ -147,5 +137,21 @@ async function save() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .section-head-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  /* Heading input + Remove on one row squeezes the input to a couple of characters. */
+  .column-head {
+    flex-wrap: wrap;
+  }
+  .column-heading {
+    flex-basis: 100%;
+    font-size: 16px;
+  }
 }
 </style>

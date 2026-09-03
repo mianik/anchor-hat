@@ -240,19 +240,9 @@ async function save() {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   max-width: 820px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-.page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
 }
 .form-section {
   display: flex;
@@ -307,5 +297,39 @@ async function save() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .field-row {
+    flex-direction: column;
+    gap: 14px;
+  }
+  /* A board row is five inputs plus a Remove button on one line — nowhere near a phone width, so
+     each row becomes a small stack with a rule under it marking where the next row starts. */
+  .repeat-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .repeat-row .btn {
+    align-self: flex-start;
+  }
+  .trust-row select {
+    flex: none;
+  }
+  .repeat-block-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+  .repeat-row input,
+  .repeat-row select {
+    font-size: 16px;
+  }
 }
 </style>

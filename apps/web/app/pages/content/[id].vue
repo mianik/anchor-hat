@@ -26,18 +26,12 @@ async function remove() {
 </template>
 
 <style scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
+/* .page / .page-header come from main.css. This header is the one variant that is a heading
+   beside a back-link rather than a title block beside actions, so it keeps its own alignment
+   and stays left-packed instead of pushing the link to the far edge. */
 .page-header {
-  display: flex;
   align-items: baseline;
+  justify-content: flex-start;
   gap: 16px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
 }
 </style>

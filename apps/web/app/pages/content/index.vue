@@ -100,24 +100,8 @@ async function remove(id: number) {
 </template>
 
 <style scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 640px;
 }
 .header-actions {
@@ -138,5 +122,19 @@ async function remove(id: number) {
 .empty-row {
   text-align: center;
   padding: 24px 0;
+}
+
+@media (max-width: 720px) {
+  /* "New page" and "New post" are the two things this screen is for — let them take the row
+     rather than shrink-wrap against the right edge. */
+  .header-actions {
+    flex-wrap: wrap;
+  }
+  .header-actions .btn {
+    flex: 1;
+  }
+  .filter-select {
+    width: 100%;
+  }
 }
 </style>

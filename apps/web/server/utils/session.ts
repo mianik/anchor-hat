@@ -19,6 +19,7 @@ export interface SessionUser {
   name: string | null;
   workspaceId: string;
   workspaceName: string;
+  emailVerified: boolean;
 }
 
 function cookieOptions(maxAgeSeconds: number) {
@@ -68,6 +69,7 @@ export async function createSession(event: H3Event, user: SessionUser): Promise<
     name: user.name,
     workspaceId: user.workspaceId,
     workspaceName: user.workspaceName,
+    emailVerified: user.emailVerified,
   });
   setCookie(event, ACCESS_COOKIE, accessToken, cookieOptions(15 * 60));
   await issueRefreshToken(event, user.userId);
@@ -81,7 +83,7 @@ async function refreshSession(event: H3Event): Promise<SessionUser | null> {
   const pool = usePg();
   const tokenHash = hashToken(token);
   const { rows: [row] } = await pool.query(
-    `SELECT rt.user_id, u.email, u.name
+    `SELECT rt.user_id, u.email, u.name, u.email_verified_at
        FROM refresh_tokens rt
        JOIN users u ON u.id = rt.user_id
       WHERE rt.token_hash = $1
@@ -105,6 +107,7 @@ async function refreshSession(event: H3Event): Promise<SessionUser | null> {
     name: row.name,
     workspaceId: workspace.id,
     workspaceName: workspace.name,
+    emailVerified: Boolean(row.email_verified_at),
   };
   await createSession(event, user);
   return user;
@@ -123,6 +126,7 @@ export async function getSessionUser(event: H3Event): Promise<SessionUser | null
         name: payload.name,
         workspaceId: payload.workspaceId,
         workspaceName: payload.workspaceName,
+        emailVerified: payload.emailVerified,
       };
     } catch {
       // expired or malformed — fall through to refresh

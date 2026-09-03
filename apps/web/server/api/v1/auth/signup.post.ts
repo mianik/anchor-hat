@@ -61,7 +61,16 @@ export default defineEventHandler(async (event) => {
       name: user.name,
       workspaceId: workspace.id,
       workspaceName: workspace.name,
+      emailVerified: false,
     });
+
+    // Best-effort: a transient send failure shouldn't undo account creation — the verify-email
+    // page has its own "resend" action for exactly this case.
+    try {
+      await sendVerificationCode(user.id, user.email, user.name);
+    } catch (err) {
+      console.error(JSON.stringify({ evt: 'signup_verification_email_failed', userId: user.id, error: String(err) }));
+    }
 
     setResponseStatus(event, 201);
     // Always a regular (marketplace-only) user — is_platform_admin is granted by hand, never
@@ -73,6 +82,7 @@ export default defineEventHandler(async (event) => {
       workspaceId: workspace.id,
       workspaceName: workspace.name,
       isPlatformAdmin: false,
+      emailVerified: false,
     };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});

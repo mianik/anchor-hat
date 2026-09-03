@@ -20,7 +20,10 @@ export default defineNuxtConfig({
         // Internal tool — keep it out of indexes entirely.
         { name: 'robots', content: 'noindex, nofollow' },
       ],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'apple-touch-icon', href: '/brand/anchorhat-mark.png' },
+      ],
     },
   },
 
@@ -48,6 +51,11 @@ export default defineNuxtConfig({
     dbUser: process.env.DB_USER || 'anchorhat',
     dbPassword: process.env.DB_PASSWORD || '',
     jwtSecret: process.env.JWT_SECRET || '',
+    // Auth-side transactional mail (signup verification, password reset) — read by
+    // server/utils/mail.ts. Empty brevoApiKey falls back to a console-log transport.
+    brevoApiKey: process.env.BREVO_API_KEY || '',
+    brevoSenderEmail: process.env.BREVO_SENDER_EMAIL || 'noreply@anchorhat.com',
+    brevoSenderName: process.env.BREVO_SENDER_NAME || 'Anchor Hat',
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || '/api/v1',
     },

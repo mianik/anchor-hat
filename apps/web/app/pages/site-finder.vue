@@ -421,24 +421,8 @@ function topSignals(signals: unknown): string {
 </template>
 
 <style scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 660px;
 }
 .run-select,
@@ -649,5 +633,50 @@ function topSignals(signals: unknown): string {
 }
 .url-cell a {
   font-size: 12.5px;
+}
+
+@media (max-width: 720px) {
+  .step-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .step-actions {
+    flex-wrap: wrap;
+  }
+  .step-card {
+    padding: 16px 15px;
+  }
+  .run-select {
+    max-width: none;
+    width: 100%;
+  }
+  /* The controls row is a set of labelled inline inputs (engine, band, blogs-only). At 20px of
+     gap they wrap into an ambiguous block where a label can end up over the wrong control. */
+  .controls {
+    gap: 12px 18px;
+  }
+  /* Four report figures across is ~80px each, which truncates the numbers they exist to show. */
+  .report-cell {
+    flex-basis: calc(50% - 5px);
+  }
+  .url-cell {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+  .run-select,
+  .keyword-input {
+    font-size: 16px;
+  }
+  .range input {
+    width: 68px;
+    font-size: 16px;
+  }
+  .progress-line {
+    flex-wrap: wrap;
+  }
 }
 </style>

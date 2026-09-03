@@ -320,16 +320,7 @@ const table = useVueTable({
 </template>
 
 <style scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
+/* .page / .page-header come from main.css; only the deltas live here. */
 .breadcrumb {
   font-size: 12.5px;
   margin-bottom: 6px;
@@ -361,7 +352,6 @@ const table = useVueTable({
 }
 .page-header h1 {
   font-size: 21px;
-  font-weight: 700;
 }
 .page-header p {
   margin-top: 3px;
@@ -421,5 +411,46 @@ code {
   border-radius: 4px;
   padding: 1px 5px;
   font-size: 12.5px;
+}
+
+@media (max-width: 1024px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  /* Three tabs with counts don't fit ~330px, and wrapping them breaks the underline that marks
+     the active one — so the strip scrolls instead. */
+  .tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex-shrink: 0;
+    margin-right: 12px;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 560px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .title-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }
 </style>

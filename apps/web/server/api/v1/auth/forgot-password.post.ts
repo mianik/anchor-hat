@@ -5,11 +5,9 @@ interface Body {
 }
 
 /**
- * No email transport exists yet — sending real mail is outreach's job (build order phase 6,
- * behind a MailTransport interface per ARCHITECTURE.md §7). Until then this logs the reset
- * link server-side, and in non-production also returns it in the response so the flow is
- * actually testable end to end. Both of those go away the moment MailTransport lands —
- * this is a placeholder, not a design decision.
+ * Sends via server/utils/mail.ts (Brevo, or a console-log fallback with no API key configured).
+ * devResetUrl stays in the non-production response regardless — useful for testing without
+ * having to read server logs or a real inbox.
  */
 export default defineEventHandler(async (event) => {
   const body = await readBody<Body>(event);
@@ -34,7 +32,19 @@ export default defineEventHandler(async (event) => {
 
   const appUrl = process.env.APP_URL || 'http://localhost:3000';
   const resetUrl = `${appUrl}/reset-password?token=${token}`;
-  console.log(JSON.stringify({ evt: 'password_reset_requested', email, resetUrl }));
+
+  try {
+    await useMailTransport().send({
+      to: email,
+      subject: 'Reset your Anchor Hat password',
+      html: `<p>Click the link below to choose a new password. It expires in 1 hour.</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
+      text: `Reset your password: ${resetUrl} (expires in 1 hour)`,
+    });
+  } catch (err) {
+    // Swallow: the response is the same generic message either way (see genericResponse above),
+    // so a send failure can't be distinguished from "no such user" by the caller.
+    console.error(JSON.stringify({ evt: 'password_reset_email_failed', email, error: String(err) }));
+  }
 
   if (process.env.NODE_ENV !== 'production') {
     return { ...genericResponse, devResetUrl: resetUrl };

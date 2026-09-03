@@ -2,6 +2,9 @@
 const auth = useAuthStore();
 const router = useRouter();
 
+// Only rendered below 1024px, where AppSidebar is a drawer rather than a permanent column.
+const { open: navOpen, toggle: toggleNav } = useAppNav();
+
 const { data: workspace } = await useFetch('/api/v1/workspace');
 
 /** Provider spend against the credit cap is an automation-tool concern — a marketplace member
@@ -25,10 +28,25 @@ async function logout() {
 
 <template>
   <header class="topbar">
-    <div class="workspace-pill">
-      <span class="dot" />
-      {{ workspace?.name }}
-      <span class="text-faint">· {{ workspace?.plan }}</span>
+    <div class="topbar-left">
+      <button
+        v-if="auth.isSuperAdmin"
+        class="nav-toggle"
+        type="button"
+        aria-label="Toggle navigation"
+        :aria-expanded="navOpen"
+        @click="toggleNav"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <div class="workspace-pill">
+        <span class="dot" />
+        {{ workspace?.name }}
+        <span class="text-faint plan">· {{ workspace?.plan }}</span>
+      </div>
     </div>
 
     <div class="topbar-right">
@@ -62,17 +80,46 @@ async function logout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 0 24px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The drawer's only way in — hidden at the width where AppSidebar is a permanent column. */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-left: -8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.nav-toggle:hover {
+  background: var(--surface-muted);
+  color: var(--text);
 }
 
 .workspace-pill {
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   font-size: 13.5px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dot {
@@ -134,5 +181,42 @@ async function logout() {
 
 .user-email {
   font-size: 13px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+}
+
+/**
+ * The bar has to survive down to ~320px, and it holds four things that all want room. They drop
+ * in order of how recoverable they are elsewhere: the credit meter is on /settings, the email is
+ * on the avatar's own initial, the plan is in the workspace switcher. Log out is the one control
+ * with no other home, so it never drops.
+ */
+@media (max-width: 900px) {
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .credit-meter {
+    display: none;
+  }
+
+  .topbar-right {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .user-email,
+  .plan {
+    display: none;
+  }
 }
 </style>

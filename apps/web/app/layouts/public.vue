@@ -59,9 +59,12 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
 
     <header class="nav">
       <div class="nav-inner">
-        <NuxtLink to="/" class="brand"><svg class="mark" width="26" height="26"><use href="#icon-anchor" /></svg> Anchor Hat</NuxtLink>
+        <NuxtLink to="/" class="brand"><BrandLogo :height="30" /></NuxtLink>
         <nav class="nav-links" :class="{ open: menuOpen }">
           <a v-for="link in nav.links" :key="link.label" :href="link.href">{{ link.label }}</a>
+          <!-- Sign in is a header button on a wide screen, but there is no room for two buttons
+               beside a hamburger, so below 860px it moves into the menu rather than vanishing. -->
+          <NuxtLink v-if="!auth.isAuthenticated" to="/login" class="nav-signin">Sign in</NuxtLink>
         </nav>
         <div class="nav-cta">
           <template v-if="auth.isAuthenticated">
@@ -88,7 +91,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
       <div class="wrap">
         <div class="footer-top">
           <div class="footer-brand">
-            <NuxtLink to="/" class="brand"><svg class="mark" width="22" height="22"><use href="#icon-anchor" /></svg> Anchor Hat</NuxtLink>
+            <NuxtLink to="/" class="brand"><BrandLogo :height="26" /></NuxtLink>
             <p>{{ footer.brandBlurb }}</p>
           </div>
           <div class="footer-cols">
@@ -211,15 +214,19 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
   max-width: var(--wrap);
   margin: 0 auto;
 }
-.harbor-shell .brand { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-weight: 700; font-size: 19px; }
-.harbor-shell .brand .mark { color: var(--brass); }
+/* The brand is the wordmark image now (BrandLogo), so this is just the hit area around it —
+   no type styling, and the old .mark anchor glyph is gone from both header and footer. */
+.harbor-shell .brand { display: inline-flex; align-items: center; }
 .harbor-shell .nav-links { display: flex; gap: 34px; }
 .harbor-shell .nav-links a { font-size: 14.5px; color: var(--slate); transition: color .15s ease; }
 .harbor-shell .nav-links a:hover { color: var(--parchment); }
 .harbor-shell .nav-cta { display: flex; align-items: center; gap: 18px; }
-.harbor-shell .menu-toggle { display: none; background: none; border: none; color: var(--parchment); cursor: pointer; }
+.harbor-shell .menu-toggle { display: none; background: none; border: none; color: var(--parchment); cursor: pointer; padding: 6px; margin-right: -6px; }
+/* Only ever shown inside the collapsed menu — see the 860px block. */
+.harbor-shell .nav-signin { display: none; }
 
 @media (max-width: 860px) {
+  .harbor-shell .nav-inner { padding: 14px 20px; }
   .harbor-shell .nav-links {
     position: absolute;
     top: 100%;
@@ -229,13 +236,40 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
     border-bottom: 1px solid var(--line);
     flex-direction: column;
     gap: 0;
-    padding: 6px 28px 14px;
+    padding: 6px 20px 14px;
     display: none;
+    /* A long nav on a short phone in landscape would otherwise run off the bottom with no way
+       to reach the last item. */
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
   }
   .harbor-shell .nav-links.open { display: flex; }
-  .harbor-shell .nav-links a { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .harbor-shell .nav-links a { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .harbor-shell .nav-links a:last-child { border-bottom: none; }
+  .harbor-shell .nav-signin { display: block; color: var(--brass); font-weight: 600; }
   .harbor-shell .menu-toggle { display: inline-flex; }
+  .harbor-shell .nav-cta { gap: 12px; }
   .harbor-shell .nav-cta .btn-ghost { display: none; }
+}
+
+/* The marketing sections are laid out on a 96px vertical rhythm and a 28px gutter, both of which
+   are most of a phone screen on their own. */
+@media (max-width: 720px) {
+  .harbor-shell .wrap { padding: 0 20px; }
+  .harbor-shell .site-footer { padding: 40px 0 28px; }
+  .harbor-shell .footer-cols { gap: 32px; }
+  .harbor-shell .footer-brand { max-width: none; }
+}
+
+@media (max-width: 560px) {
+  .harbor-shell .wrap { padding: 0 16px; }
+  .harbor-shell .nav-inner { padding: 12px 16px; }
+  .harbor-shell .nav-cta .btn { padding: 9px 16px; font-size: 13.5px; }
+  /* `max-height` rather than `height` — BrandLogo sizes itself with an inline style, which no
+     selector can outrank. */
+  .harbor-shell .nav-inner .brand-logo { max-height: 24px; }
+  .harbor-shell .footer-cols { gap: 24px 32px; }
+  .harbor-shell .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 
 /* ---- footer ---- */

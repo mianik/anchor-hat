@@ -310,4 +310,34 @@ section { padding: 96px 0; }
 .final-cta h2 { font-size: clamp(28px,4vw,44px); max-width: 640px; margin: 0 auto 16px; line-height: 1.15; }
 .final-cta p { color: var(--slate); margin-bottom: 36px; }
 .final-cta-btn { padding: 13px 28px; }
+
+/* The headings already scale with `clamp()`; what doesn't is the spacing *between* sections —
+   96px of padding plus a 52px section head is a full phone screen of nothing before the first
+   line of each section. */
+@media (max-width: 720px) {
+  section { padding: 60px 0; }
+  .hero { padding: 52px 0 32px; }
+  .hero p.lede { font-size: 16.5px; margin-bottom: 26px; }
+  .section-head { margin-bottom: 32px; }
+  .section-head p { font-size: 15px; }
+  .board-shell { margin-top: 40px; }
+  .board-head, .board-foot { padding: 13px 16px; }
+  .board-cols { padding: 10px 16px 4px; }
+  .steps { gap: 18px; }
+  .step { padding: 22px 20px; }
+  .lane { padding: 26px 22px; }
+  .security-grid { gap: 32px; }
+  .gate { padding: 24px 20px; }
+  .final-cta p { margin-bottom: 28px; }
+}
+
+@media (max-width: 560px) {
+  section { padding: 48px 0; }
+  /* The two CTAs are the point of the page; side by side they shrink-wrap to two half-buttons
+     that both truncate. */
+  .cta-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .cta-row .btn { width: 100%; }
+  .final-cta-btn { width: 100%; }
+  .board-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
 </style>

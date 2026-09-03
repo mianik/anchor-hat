@@ -32,8 +32,16 @@ function remove(i: number) {
 }
 .string-input {
   flex: 1;
+  min-width: 0;
 }
 .btn-danger {
   color: var(--toxic);
+}
+
+@media (max-width: 640px) {
+  /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+  .string-input {
+    font-size: 16px;
+  }
 }
 </style>

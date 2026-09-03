@@ -6,9 +6,11 @@ export default defineEventHandler(async (event) => {
 
   // Read from the row rather than the JWT: platform-admin is granted by hand (see
   // 010_marketplace.sql) and a token minted before the grant would otherwise carry a stale
-  // `false` for up to its 15-minute lifetime. One PK lookup per app load, not per request.
+  // `false` for up to its 15-minute lifetime. Same reasoning for email_verified_at — this is the
+  // one call the frontend makes on every app load, so it's worth the freshness. One PK lookup
+  // per app load, not per request.
   const { rows: [row] } = await usePg().query(
-    `SELECT is_platform_admin FROM users WHERE id = $1`,
+    `SELECT is_platform_admin, email_verified_at FROM users WHERE id = $1`,
     [user.userId],
   );
 
@@ -19,5 +21,6 @@ export default defineEventHandler(async (event) => {
     workspaceId: user.workspaceId,
     workspaceName: user.workspaceName,
     isPlatformAdmin: Boolean(row?.is_platform_admin),
+    emailVerified: Boolean(row?.email_verified_at),
   };
 });

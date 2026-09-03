@@ -16,8 +16,12 @@ watchEffect(() => {
 <template>
   <div class="page">
     <div class="page-header">
-      <h1>Settings</h1>
-      <p class="text-muted">Workspace configuration and spend controls.</p>
+      <!-- The wrapper is what keeps the heading and its intro stacked: .page-header is a flex
+           row (main.css) whose children are the title block and the page's actions. -->
+      <div>
+        <h1>Settings</h1>
+        <p class="text-muted">Workspace configuration and spend controls.</p>
+      </div>
     </div>
 
     <div class="card card-pad settings-section">
@@ -55,19 +59,9 @@ watchEffect(() => {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   max-width: 640px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-.page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
 }
 .settings-section {
   display: flex;

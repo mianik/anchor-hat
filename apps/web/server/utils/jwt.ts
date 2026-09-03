@@ -12,6 +12,7 @@ export interface AccessTokenPayload {
   name: string | null;
   workspaceId: string;
   workspaceName: string;
+  emailVerified: boolean;
 }
 
 let cachedSecret: Uint8Array | null = null;

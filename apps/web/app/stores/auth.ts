@@ -12,6 +12,9 @@ export interface AuthUser {
    * signing up never sets it. Regular users get the marketplace and nothing else.
    */
   isPlatformAdmin?: boolean;
+  /** False right after signup until the emailed code is confirmed — see verify-email.vue and
+   * server/middleware/require-verified-email.ts, which blocks everything else until this flips. */
+  emailVerified: boolean;
 }
 
 interface ApiError {
@@ -40,6 +43,7 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: (state) => state.user !== null,
     /** Defaults to false on anything unexpected — the closed door is the safe default. */
     isSuperAdmin: (state) => state.user?.isPlatformAdmin === true,
+    isEmailVerified: (state) => state.user?.emailVerified === true,
   },
   actions: {
     /** SSR-safe: uses useRequestFetch() so the incoming request's cookies are forwarded to
@@ -74,6 +78,22 @@ export const useAuthStore = defineStore('auth', {
         this.initialized = true;
       } catch (err) {
         throw new Error(errorMessage(err, 'Sign up failed.'));
+      }
+    },
+
+    async verifyEmail(code: string) {
+      try {
+        this.user = await $fetch('/api/v1/auth/verify-email', { method: 'POST', body: { code } }) as AuthUser;
+      } catch (err) {
+        throw new Error(errorMessage(err, 'Verification failed.'));
+      }
+    },
+
+    async resendVerification() {
+      try {
+        await $fetch('/api/v1/auth/resend-verification', { method: 'POST' });
+      } catch (err) {
+        throw new Error(errorMessage(err, 'Could not resend the code.'));
       }
     },
 

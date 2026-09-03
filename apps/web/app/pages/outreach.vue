@@ -51,24 +51,8 @@ const statusLabel: Record<string, string> = { draft: 'Draft', active: 'Active', 
 </template>
 
 <style scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 640px;
 }
 .link-strong {

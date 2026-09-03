@@ -332,6 +332,33 @@ watch(() => route.fullPath, () => { open.value = false; });
   .fb-root {
     right: 12px;
     bottom: 12px;
+    /* The panel opens above the launcher and can be taller than the gap between the launcher and
+       the top of the screen; without a left edge to grow to it would be clipped instead. */
+    left: 12px;
+    align-items: flex-end;
+  }
+
+  .fb-panel {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+  }
+
+  /* Below 16px iOS zooms in on focus, and this widget is on every page including the public
+     ones — see main.css's note on the same rule for .field. */
+  .fb-input {
+    font-size: 16px;
+  }
+
+  .fb-actions {
+    flex-wrap: wrap;
+  }
+
+  .fb-page {
+    /* Grows to whatever is left rather than pushing the send button off the row. */
+    flex: 1;
+    min-width: 0;
   }
 }
 </style>

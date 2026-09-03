@@ -151,6 +151,17 @@ function when(iso: string) {
   box-shadow: var(--shadow-md);
 }
 
+@media (max-width: 560px) {
+  /* The bell sits in the marketplace nav, which is inset from the screen edge — a 340px panel
+     anchored to it hangs off the right of a 360px phone. `min()` against the viewport, plus a
+     right offset that lets it reach back across the nav's own padding. */
+  .panel {
+    width: min(340px, calc(100vw - 24px));
+    right: -8px;
+    max-height: 60vh;
+  }
+}
+
 .panel-head {
   padding: 12px 14px;
   border-bottom: 1px solid var(--border);

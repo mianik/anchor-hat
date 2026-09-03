@@ -39,4 +39,22 @@ const tabs = [
   color: var(--brand);
   border-bottom-color: var(--brand);
 }
+
+@media (max-width: 720px) {
+  /* Four labelled tabs need ~460px. Scrolling the strip keeps the active tab's underline
+     meaningful — wrapping to a second row puts an underline under a tab that is no longer on
+     the baseline the border belongs to. */
+  .content-tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .content-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
 </style>

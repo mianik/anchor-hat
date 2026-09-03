@@ -26,6 +26,7 @@ export default defineEventHandler(async (event) => {
     'Allow: /blog$',
     ...rows.map((r) => `Allow: ${r.type === 'post' ? `/blog/${r.slug}` : `/${r.slug}`}`),
     'Allow: /_nuxt/',
+    'Allow: /brand/',
     'Allow: /favicon.svg',
     'Allow: /api/v1/uploads/',
     'Disallow: /',

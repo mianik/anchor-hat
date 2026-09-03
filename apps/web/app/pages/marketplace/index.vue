@@ -422,27 +422,12 @@ function onSent(threadId: number) {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
   gap: 16px;
 }
 
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 640px;
 }
 
@@ -679,5 +664,74 @@ function onSent(threadId: number) {
   justify-content: center;
   gap: 14px;
   font-size: 13px;
+}
+
+/**
+ * `minmax(340px, 1fr)` is a floor, not a request — a track can't shrink below it, so on a 360px
+ * phone the grid overflows its own column by the width of the padding. `min()` keeps the 340px
+ * preference on a wide screen while letting a single-column track fall to whatever is available.
+ */
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  /* Two tabs, both long enough to wrap ("Available backlinks", "Backlink requests"). */
+  .tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 10px 12px;
+  }
+
+  /* Seven filters at 148px each is a five-row block of half-width controls with no relationship
+     to each other; full width and one per row reads as the list it is. */
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-search,
+  .filter-input {
+    width: 100%;
+    /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+    font-size: 16px;
+  }
+
+  /* `flex: 1 1 240px` is a *main-axis* rule: once .filters turns into a column it stops meaning
+     "at least 240px wide" and starts meaning "at least 240px tall, and grow", which renders the
+     search box as a 500px slab. */
+  .filter-search {
+    flex: none;
+  }
+
+  .listing-foot,
+  .request-foot {
+    flex-wrap: wrap;
+  }
+
+  .mod-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mod-actions input {
+    font-size: 16px;
+  }
+
+  .empty {
+    padding: 24px 12px;
+  }
 }
 </style>

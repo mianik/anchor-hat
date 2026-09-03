@@ -103,4 +103,19 @@ function formatDate(iso: string | null) {
 .empty {
   padding: 40px 0;
 }
+
+@media (max-width: 560px) {
+  .blog-index {
+    gap: 22px;
+  }
+  .blog-header h1 {
+    font-size: 25px;
+  }
+  /* minmax(280px, …) can't shrink below its floor, so a 320px viewport minus the layout gutter
+     overflows sideways. */
+  .post-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+  }
+}
 </style>

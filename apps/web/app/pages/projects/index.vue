@@ -68,23 +68,11 @@ async function onCreated(project: { id: number }) {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
   gap: 22px;
 }
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 560px;
 }
 .link-strong {

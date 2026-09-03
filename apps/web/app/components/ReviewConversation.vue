@@ -194,4 +194,15 @@ function when(iso: string) {
 .composer-actions .auth-error {
   margin: 0;
 }
+
+@media (max-width: 560px) {
+  /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+  .composer textarea {
+    font-size: 16px;
+  }
+
+  .composer-actions {
+    flex-wrap: wrap;
+  }
+}
 </style>

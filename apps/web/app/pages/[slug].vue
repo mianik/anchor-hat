@@ -90,4 +90,27 @@ useHead({
 .prose :deep(a) {
   color: var(--brand);
 }
+
+@media (max-width: 560px) {
+  .cms-page h1 {
+    font-size: 24px;
+  }
+  .prose {
+    font-size: 15px;
+  }
+  .prose :deep(h2) {
+    font-size: 19px;
+  }
+  .prose :deep(h3) {
+    font-size: 16.5px;
+  }
+  /* Pasted code blocks and tables are the one thing in editor output with no width limit of
+     their own — without this they set the article's minimum width. */
+  .prose :deep(pre),
+  .prose :deep(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
 </style>

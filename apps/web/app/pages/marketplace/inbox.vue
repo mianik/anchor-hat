@@ -183,27 +183,9 @@ function when(iso: string) {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
   gap: 18px;
-}
-
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
 }
 
 .inbox {
@@ -401,9 +383,55 @@ function when(iso: string) {
   font-size: 13.5px;
 }
 
+/**
+ * The two panes stack once there's no room for 320px of thread list beside a conversation. That
+ * alone isn't enough, though: at 72vh each, the list fills the screen and the conversation it
+ * selects is a full scroll below the fold, so choosing a thread looks like it did nothing. The
+ * list is capped at a few rows here and the conversation gets the remaining height.
+ */
 @media (max-width: 900px) {
   .inbox {
     grid-template-columns: 1fr;
+  }
+
+  .thread-list {
+    max-height: 38vh;
+  }
+
+  .conversation {
+    max-height: none;
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* A 76%-width bubble on a 330px column is ~250px — wide enough to read, and the inset on the
+     other side is what still distinguishes your messages from theirs. */
+  .msg {
+    max-width: 88%;
+  }
+
+  .conv-head {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .messages {
+    padding: 14px;
+  }
+
+  .composer {
+    padding: 10px 12px 12px;
+  }
+
+  /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+  .composer textarea {
+    font-size: 16px;
+  }
+
+  .composer-actions {
+    flex-wrap: wrap;
   }
 }
 </style>

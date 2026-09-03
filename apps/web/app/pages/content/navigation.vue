@@ -72,19 +72,9 @@ async function save() {
 </template>
 
 <style scoped>
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   max-width: 760px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
-.page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
 }
 .form-section {
   display: flex;
@@ -106,5 +96,14 @@ async function save() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+@media (max-width: 560px) {
+  /* Label + URL side by side leaves each field ~150px — enough to type into, not enough to read
+     back what you typed. */
+  .field-row {
+    flex-direction: column;
+    gap: 14px;
+  }
 }
 </style>

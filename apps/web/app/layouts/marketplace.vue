@@ -32,7 +32,7 @@ async function logout() {
   <div class="marketplace-shell">
     <header class="nav">
       <div class="nav-inner">
-        <NuxtLink to="/marketplace" class="brand"><span class="brand-mark">AH</span> Anchor Hat</NuxtLink>
+        <NuxtLink to="/marketplace" class="brand"><BrandLogo :height="24" /></NuxtLink>
 
         <nav class="nav-links">
           <NuxtLink to="/marketplace" class="nav-link" :class="{ active: isActive('/marketplace') && route.path === '/marketplace' }">Browse</NuxtLink>
@@ -65,6 +65,7 @@ async function logout() {
 <style scoped>
 .marketplace-shell {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .nav {
@@ -86,27 +87,8 @@ async function logout() {
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-family: 'Fraunces', serif;
-  font-weight: 700;
-  font-size: 17px;
-  color: var(--text);
-  flex-shrink: 0;
-}
-
-.brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--brand), var(--brand-glow));
-  color: var(--on-brand);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 11.5px;
   flex-shrink: 0;
 }
 
@@ -170,15 +152,71 @@ async function logout() {
   margin: 0 auto;
 }
 
+/**
+ * Five nav links plus a bell, a workspace name and two buttons never fit one phone-width row, so
+ * below 900px the links drop to their own full-width row and scroll horizontally. A scrolling
+ * strip rather than a hamburger because there are only five destinations and they're the whole
+ * app — hiding them behind a second tap costs more than the swipe does.
+ */
 @media (max-width: 900px) {
   .nav-inner {
     flex-wrap: wrap;
     gap: 12px;
+    padding: 12px 20px;
   }
+
   .nav-links {
     order: 3;
-    width: 100%;
+    /* `flex: 0 0 100%`, not `width: 100%`: the base rule is `flex: 1`, whose `flex-basis: 0%`
+       overrides `width` on the main axis — so the strip stayed on the brand's line and shrank
+       into whatever few pixels were left instead of wrapping to a row of its own. */
+    flex: 0 0 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* The strip is one row that scrolls; without this the pills wrap into a taller block and
+       the "scrollable" affordance disappears along with the overflow. */
+    flex-wrap: nowrap;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link {
+    flex-shrink: 0;
+  }
+
+  .shell-content {
+    padding: 22px 20px 64px;
+  }
+}
+
+@media (max-width: 560px) {
+  .nav-inner {
+    padding: 10px 14px;
+  }
+
+  /* The workspace name is on /marketplace/settings and in the profile link; at this width it is
+     the difference between the log-out button fitting on the row and not. */
+  .workspace-pill {
+    display: none;
+  }
+
+  /* Brand + bell + (admin) Dashboard + Log out still overruns a 360px row, and the brand mark is
+     the one thing here that stays legible when it shrinks. `max-height` rather than `height`
+     because BrandLogo sets its size as an inline style, which no selector can outrank. */
+  .brand :deep(.brand-logo) {
+    max-height: 20px;
+  }
+
+  .nav-right {
+    gap: 6px;
+  }
+
+  .shell-content {
+    padding: 18px 14px 72px;
   }
 }
 </style>

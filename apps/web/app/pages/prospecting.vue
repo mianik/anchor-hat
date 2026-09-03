@@ -384,24 +384,8 @@ const statusTone: Record<string, string> = {
 </template>
 
 <style scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-.page-header h1 {
-  font-size: 22px;
-  font-weight: 700;
-}
+/* .page / .page-header come from main.css; only the deltas live here. */
 .page-header p {
-  margin-top: 4px;
-  font-size: 13.5px;
   max-width: 620px;
 }
 .project-select {
@@ -527,5 +511,42 @@ const statusTone: Record<string, string> = {
   display: flex;
   gap: 6px;
   justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  /* Each step is a heading + explanation on the left and its run/import controls on the right;
+     below this width the explanation is down to two words per line, so the controls move under
+     it and stretch to the card's width. */
+  .step-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .step-actions {
+    flex-wrap: wrap;
+  }
+
+  .step-card,
+  .empty-card {
+    padding: 16px 15px;
+  }
+
+  .project-select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .manual-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .manual-row input {
+    max-width: none;
+    /* Below 16px iOS zooms in on focus; see main.css's note on the same rule for .field. */
+    font-size: 16px;
+  }
 }
 </style>
